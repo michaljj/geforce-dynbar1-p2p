@@ -1,0 +1,46 @@
+name: build
+
+# The patched kernel modules built as the P2P guide's readers build them, with no GPU: in Ubuntu 26.04 against its
+# current kernel headers, daily, so a kernel update that breaks the build shows the day it ships. Beside it the
+# integrity test (built and self-tested in NVIDIA's CUDA image) and the contrib/ scripts (bash -n, shellcheck).
+# The script: .github/ci/build-check.sh.
+
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  modules:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash .github/ci/build-check.sh modules
+  integrity:
+    runs-on: ubuntu-24.04
+    container: nvidia/cuda:13.5.0-devel-ubuntu22.04@sha256:b44fc069ef34cf454cdeabadf6a4e8b1d093b973b7d08ac2768bbc99fba2f013
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash .github/ci/build-check.sh integrity
+  scripts:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: bash .github/ci/build-check.sh scripts

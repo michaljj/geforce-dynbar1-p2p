@@ -11,6 +11,7 @@ set -u
 parse_args "--live" "$@"
 BK=$BACKUP_BASE/$(date +%Y%m%d-%H%M%S)-fallback
 [ ! -e "$BK" ] || die "$BK exists (another run within the same second); run again"
+# shellcheck disable=SC2034 # read by resolution() in common.sh
 MODS=(nvidia nvidia-modeset nvidia-drm nvidia-uvm)
 
 echo "== preflight (read-only)"
